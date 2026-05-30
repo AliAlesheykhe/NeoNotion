@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoNotion</title>
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container" dir="rtl">
+        <div class="sidebar">
+            <h2 class="text">نوار کناری</h2>
+            <ul>
+                <li><button id="settingsBtn">تنظیمات</button></li>
+                <li><button id="searchBtn">جست و جو در یادداشت ها</button></li>
+                <li><button id="newFolderBtn">پوشه جدید</button></li>
+                <li id="folderInputContainer" class="hidden">
+                    <input type="text" id="folderNameInput" class="folder-name" placeholder="نام پوشه">
+                    <button id="createFolderConfirm">ساخت</button>
+                </li>
+                <li><button id="newNoteBtn">یادداشت جدید</button></li>
+            </ul>
+            <ul>
+                <li class="folders-dropdown" >
+                    <button id="foldersToggle" type="button">پوشه ها ▼</button>
+                    <ul id="foldersList" class="hidden">
+                        <!--folders will appear here-->
+                    </ul>
+                </li>
+                <li class="notes-dropdown">
+                    <button id="notesToggle" type="button">یادداشت ها ▼</button>
+                    <ul id="notesList" class="hidden">
+                        <!-- Saved notes will be inserted here by JS -->
+                        <!-- Example structure:
+                        <li data-id="0">First note title</li>
+                        -->
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <!-- SETTINGS PANEL -->
+        <div id="settingsPanel" class="settings-panel hidden">
+            <h2>تنظیمات</h2>
+            <div class="setting-item">
+                <label for="themeToggle">پوسته تاریک:</label>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+
+            <!-- sorting -->
+
+            <div class="settings-section">
+                <h4>Sort Folders</h4>
+                <div class="sort-controls">
+                    <select id="folderSortBy" class="settings-select">
+                        <option value="name">Name</option>
+                        <option value="createdAt">Date Created</option>
+                        <option value="updatedAt">Date Updated</option>
+                    </select>
+                    <select id="folderSortDir" class="settings-select">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h4>Sort Notes</h4>
+                <div class="sort-controls">
+                    <select id="noteSortBy" class="settings-select">
+                        <option value="title">Title</option>
+                        <option value="createdAt">Date Created</option>
+                        <option value="updatedAt">Date Updated</option>
+                    </select>
+                    <select id="noteSortDir" class="settings-select">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="applySortBtn" class="settings-action-btn" style="width: 100%; margin-bottom: 20px;">Apply & Save Sorting</button>
+
+            <!-- importing and exporting to and from json -->
+            <div class="setting-item">
+                <span>Export Backup</span>
+                <button id="exportDataBtn" class="settings-action-btn">Export JSON</button>
+            </div>
+            <div class="setting-item">
+                <span>Import Backup</span>
+                <button id="importDataBtn" class="settings-action-btn">Load JSON</button>
+                <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            </div>
+
+        </div>
+
+        <!-- ... search panel ... -->
+        <div id="searchPanel" class="search-panel hidden">
+            <h2>جستجو</h2>
+            
+            <input type="text" id="searchInput" placeholder="نام یادداشت را وارد کنید..." class="search-input">
+            
+            <div class="sort-options">
+                <select id="sortCriteria">
+                    <option value="title">بر اساس عنوان</option>
+                    <option value="dateCreated">تاریخ ایجاد</option>
+                    <option value="dateEdited">تاریخ ویرایش</option>
+                </select>
+                <select id="sortDirection">
+                    <option value="asc">صعودی</option>
+                    <option value="desc">نزولی</option>
+                </select>
+            </div>
+
+            <ul id="searchResults" class="search-results-list"></ul>
+        </div>
+
+
+        <div class="main" id="mainContent">
+            <h1>بخش اصلی</h1>
+            <p>به نئونوشن خوش آمدید!</p>
+        </div>
+    </div>
+
+    <!--trmplate for writing notes-->
+    <template id="noteTemplate">
+        <div>
+            <h1>یک یادداشت بنویسید</h1>
+            <!--Toolbar-->
+            <div class="toolbar">
+                <button type="button" id="boldBtn"><b>B</b></button>
+                <button type="button" id="italicBtn"><i>I</i></button>
+                <button type="button" id="underlineBtn">U</button>
+
+                <!--RGB color picker-->
+                <div class="color-tool">
+                    <button type="button" id="colorBtn">A</button>
+                    <button type="button" id="colorArrow">▼</button>
+                    <div id="colorPicker" class="color-picker">
+                        <div id="colorPreview"></div>
+
+                        <div class="rgb-row">
+                            <label for="rRange">قرمز</label>
+                            <input type="range" id="rRange" min="0" max="255" value="0">
+                            <div class="rgb-box red"></div>
+                        </div>
+
+                        <div class="rgb-row">
+                            <label for="gRange">سبز</label>
+                            <input type="range" id="gRange" min="0" max="255" value="0">
+                            <div class="rgb-box green"></div>
+                        </div>
+
+                        <div class="rgb-row">
+                            <label for="bRange">آبی</label>
+                            <input type="range" id="bRange" min="0" max="255" value="0">
+                            <div class="rgb-box blue"></div>
+                        </div>
+
+                    </div>
+                </div>
+                <button type="button" id="deleteNoteBtn">🗑️</button>
+                <button type="button" id="pinNoteBtn">📌</button>
+
+            </div>
+            <form class="note-form" id="noteForm">
+                <label>عنوان</label>
+                <input type="text" id="noteTitle">
+
+                <label>بدنه</label>
+                <div id="noteBody" contenteditable="true" class="editor" dir="auto"></div>
+            </form>
+        </div>
+    </template>
+    <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
